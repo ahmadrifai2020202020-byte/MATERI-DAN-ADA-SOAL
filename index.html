@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aset vs Liabilitas — Belajar Keuangan Dasar</title>
+<style>
+  /* ==========================================================
+     1. DESIGN TOKENS
+     Palet biru-putih, tipografi, dan spacing terpusat di sini
+     agar mudah dikembangkan.
+  ========================================================== */
+  :root{
+    --blue-900:#0B2C5C;
+    --blue-800:#123B7A;
+    --blue-700:#1B4FA0;
+    --blue-500:#2F6FE0;
+    --blue-300:#8FB4F0;
+    --blue-100:#EAF2FE;
+    --blue-50:#F5F9FF;
+    --white:#FFFFFF;
+    --ink:#122036;
+    --muted:#5C6B84;
+    --line:#DCE6F7;
+    --green:#1E9E6B;
+    --green-bg:#E7F8F0;
+    --red:#D6483C;
+    --red-bg:#FDEBE9;
+    --amber:#C9862B;
+    --amber-bg:#FCF3E3;
+    --radius-lg:18px;
+    --radius-md:12px;
+    --radius-sm:8px;
+    --shadow:0 8px 24px rgba(11,44,92,0.08);
+    --shadow-sm:0 2px 8px rgba(11,44,92,0.06);
+    --font-display:'Poppins', 'Segoe UI', sans-serif;
+    --font-body:'Inter', 'Segoe UI', sans-serif;
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:var(--blue-50);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%; display:block;}
+  ul, ol{padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  a{color:var(--blue-700);}
+
+  /* Respect reduced motion preference */
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ==========================================================
+     2. TOP HEADER + PROGRESS RIBBON
+  ========================================================== */
+  .site-header{
+    position:sticky; top:0; z-index:50;
+    background:var(--white);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0.9rem 1.3rem;
+  }
+  .brand{
+    display:flex; align-items:center; gap:0.6rem;
+    font-family:var(--font-display); font-weight:700; color:var(--blue-900);
+    font-size:1.05rem;
+  }
+  .brand-badge{
+    width:34px; height:34px; border-radius:10px;
+    background:linear-gradient(135deg, var(--blue-700), var(--blue-500));
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:800; font-size:0.95rem;
+    flex-shrink:0;
+  }
+  .menu-toggle{
+    display:none;
+    background:var(--blue-100); border:none; border-radius:var(--radius-sm);
+    width:40px; height:40px; cursor:pointer; color:var(--blue-800);
+    font-size:1.2rem;
+  }
+
+  /* ==========================================================
+     3. LAYOUT: sidebar peta belajar + konten utama
+  ========================================================== */
+  .layout{
+    display:grid;
+    grid-template-columns:270px 1fr;
+    max-width:1180px;
+    margin:0 auto;
+    align-items:start;
+  }
+  .sidebar{
+    position:sticky; top:66px;
+    height:calc(100vh - 66px);
+    overflow-y:auto;
+    padding:1.6rem 1rem 2rem 1.3rem;
+    border-right:1px solid var(--line);
+  }
+  .sidebar-title{
+    font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--muted); font-weight:700; margin-bottom:0.9rem;
+  }
+  .path-list{list-style:none; padding:0; margin:0;}
+  .path-item{margin-bottom:0.15rem;}
+  .path-link{
+    display:flex; align-items:center; gap:0.65rem;
+    text-decoration:none; color:var(--muted);
+    padding:0.55rem 0.6rem; border-radius:var(--radius-sm);
+    font-size:0.88rem; font-weight:500;
+    transition:background 0.2s ease, color 0.2s ease;
+  }
+  .path-link:hover{background:var(--blue-100); color:var(--blue-800);}
+  .path-link.active{background:var(--blue-700); color:#fff;}
+  .path-num{
+    width:22px; height:22px; border-radius:50%;
+    background:var(--blue-100); color:var(--blue-700);
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.72rem; font-weight:700; flex-shrink:0;
+    transition:background 0.2s ease, color 0.2s ease;
+  }
+  .path-link.active .path-num{background:rgba(255,255,255,0.25); color:#fff;}
+  .path-link.done .path-num{background:var(--green-bg); color:var(--green);}
+  .sidebar-quiz-link{
+    margin-top:1.2rem; display:block; text-align:center;
+    background:var(--blue-900); color:#fff; text-decoration:none;
+    padding:0.75rem; border-radius:var(--radius-md); font-weight:600; font-size:0.88rem;
+  }
+
+  main{padding:0 1.6rem 4rem;}
+
+  /* ==========================================================
+     4. HERO
+  ========================================================== */
+  .hero{
+    padding:3rem 0 2rem;
+    border-bottom:1px solid var(--line);
+    margin-bottom:2.2rem;
+  }
+  .hero-eyebrow{
+    display:inline-flex; align-items:center; gap:0.4rem;
+    background:var(--blue-100); color:var(--blue-700);
+    font-size:0.78rem; font-weight:700; padding:0.35rem 0.8rem;
+    border-radius:999px; margin-bottom:1rem;
+  }
+  .hero h1{
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(1.7rem, 4vw, 2.5rem);
+    color:var(--blue-900); line-height:1.25; margin-bottom:0.9rem;
+    max-width:640px;
+  }
+  .hero p{
+    color:var(--muted); font-size:1.02rem; max-width:560px;
+  }
+  .hero-stats{
+    display:flex; flex-wrap:wrap; gap:0.8rem; margin-top:1.6rem;
+  }
+  .stat-pill{
+    background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-md); padding:0.6rem 1rem;
+    font-size:0.82rem; color:var(--blue-800); font-weight:600;
+    box-shadow:var(--shadow-sm);
+  }
+
+  /* ==========================================================
+     5. MATERI SECTIONS
+  ========================================================== */
+  .section{
+    scroll-margin-top:80px;
+    padding:2rem 0;
+    border-bottom:1px solid var(--line);
+  }
+  .section:last-of-type{border-bottom:none;}
+  .section-eyebrow{
+    display:flex; align-items:center; gap:0.6rem;
+    font-size:0.78rem; font-weight:700; color:var(--blue-500);
+    text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.6rem;
+  }
+  .section h2{
+    font-family:var(--font-display); font-weight:700;
+    font-size:clamp(1.25rem, 2.6vw, 1.55rem);
+    color:var(--blue-900); margin-bottom:0.9rem;
+  }
+  .section p{margin-bottom:0.9rem; color:var(--ink);}
+  .section p.lead{font-size:1.02rem; color:var(--blue-900); font-weight:500;}
+
+  .callout{
+    background:var(--blue-50); border-left:4px solid var(--blue-500);
+    border-radius:var(--radius-sm); padding:1rem 1.2rem; margin:1rem 0;
+    font-size:0.94rem;
+  }
+  .callout strong{color:var(--blue-800);}
+
+  .card-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:0.9rem; margin:1rem 0 1.3rem;
+  }
+  .mini-card{
+    background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-md); padding:1rem 1.1rem;
+    box-shadow:var(--shadow-sm);
+  }
+  .mini-card h3{
+    font-size:0.95rem; color:var(--blue-800); margin-bottom:0.4rem;
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .mini-card p{font-size:0.86rem; color:var(--muted); margin:0;}
+
+  .compare-table{
+    width:100%; border-collapse:collapse; margin:1rem 0 1.3rem;
+    font-size:0.9rem; overflow:hidden; border-radius:var(--radius-md);
+    box-shadow:var(--shadow-sm);
+  }
+  .compare-table th, .compare-table td{
+    padding:0.7rem 0.9rem; text-align:left; border-bottom:1px solid var(--line);
+  }
+  .compare-table th{
+    background:var(--blue-800); color:#fff; font-weight:600;
+  }
+  .compare-table tr:nth-child(even) td{background:var(--blue-50);}
+
+  .example-list{list-style:none; padding:0;}
+  .example-list li{
+    background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-sm); padding:0.7rem 0.9rem;
+    margin-bottom:0.5rem; font-size:0.9rem;
+    display:flex; gap:0.6rem; align-items:flex-start;
+  }
+  .tag{
+    flex-shrink:0; font-size:0.7rem; font-weight:700; padding:0.15rem 0.5rem;
+    border-radius:999px; text-transform:uppercase; letter-spacing:0.03em;
+  }
+  .tag.aset{background:var(--green-bg); color:var(--green);}
+  .tag.liabilitas{background:var(--red-bg); color:var(--red);}
+
+  .mistake-item{
+    display:flex; gap:0.7rem; margin-bottom:0.9rem; align-items:flex-start;
+  }
+  .mistake-x{
+    flex-shrink:0; width:26px; height:26px; border-radius:50%;
+    background:var(--red-bg); color:var(--red); font-weight:800;
+    display:flex; align-items:center; justify-content:center; font-size:0.85rem;
+  }
+
+  .summary-box{
+    background:linear-gradient(135deg, var(--blue-800), var(--blue-700));
+    color:#fff; border-radius:var(--radius-lg); padding:1.6rem 1.8rem;
+    margin-top:1rem;
+  }
+  .summary-box h2{color:#fff;}
+  .summary-box ul{color:var(--blue-100);}
+  .summary-box li{margin-bottom:0.5rem;}
+
+  /* ==========================================================
+     6. QUIZ SECTION
+  ========================================================== */
+  #quiz{padding-top:2.4rem;}
+  .quiz-intro{
+    background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-lg); padding:1.8rem; text-align:center;
+    box-shadow:var(--shadow);
+  }
+  .quiz-intro h2{color:var(--blue-900); margin-bottom:0.6rem;}
+  .quiz-intro p{color:var(--muted); max-width:480px; margin:0 auto 1.3rem;}
+  .btn{
+    border:none; cursor:pointer; font-family:var(--font-body);
+    font-weight:600; font-size:0.95rem; border-radius:var(--radius-md);
+    padding:0.8rem 1.6rem; transition:transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--blue-700); color:#fff;}
+  .btn-primary:hover{background:var(--blue-800); box-shadow:var(--shadow);}
+  .btn-outline{background:#fff; color:var(--blue-700); border:1.5px solid var(--blue-700);}
+  .btn-outline:hover{background:var(--blue-100);}
+  .btn:disabled{opacity:0.45; cursor:not-allowed; transform:none;}
+
+  .quiz-card{
+    background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-lg); padding:1.8rem;
+    box-shadow:var(--shadow);
+    display:none;
+    animation:fadeIn 0.35s ease;
+  }
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  .progress-wrap{
+    margin-bottom:1.4rem;
+  }
+  .progress-meta{
+    display:flex; justify-content:space-between; font-size:0.82rem;
+    color:var(--muted); margin-bottom:0.5rem; font-weight:600;
+  }
+  .progress-track{
+    height:10px; background:var(--blue-100); border-radius:999px; overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%; background:linear-gradient(90deg, var(--blue-500), var(--blue-700));
+    border-radius:999px; transition:width 0.4s ease;
+  }
+
+  .q-difficulty{
+    display:inline-block; font-size:0.72rem; font-weight:700;
+    padding:0.25rem 0.65rem; border-radius:999px; margin-bottom:0.9rem;
+    text-transform:uppercase; letter-spacing:0.03em;
+  }
+  .q-difficulty.easy{background:var(--green-bg); color:var(--green);}
+  .q-difficulty.medium{background:var(--amber-bg); color:var(--amber);}
+
+  .q-text{
+    font-size:1.08rem; font-weight:600; color:var(--blue-900);
+    margin-bottom:1.2rem; line-height:1.5;
+  }
+  .options{list-style:none; padding:0; display:flex; flex-direction:column; gap:0.7rem;}
+  .option{
+    border:1.5px solid var(--line); border-radius:var(--radius-md);
+    padding:0.8rem 1rem; cursor:pointer; font-size:0.94rem;
+    display:flex; gap:0.7rem; align-items:center;
+    transition:border-color 0.15s ease, background 0.15s ease;
+  }
+  .option:hover{border-color:var(--blue-500); background:var(--blue-50);}
+  .option.selected{border-color:var(--blue-700); background:var(--blue-100); font-weight:600;}
+  .option-letter{
+    width:26px; height:26px; border-radius:50%; background:var(--blue-100);
+    color:var(--blue-700); font-weight:700; font-size:0.8rem; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .option.selected .option-letter{background:var(--blue-700); color:#fff;}
+
+  .quiz-nav{
+    display:flex; justify-content:space-between; margin-top:1.6rem; gap:0.8rem;
+  }
+
+  /* Results */
+  .results-card{
+    display:none;
+    background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-lg); padding:2rem; text-align:center;
+    box-shadow:var(--shadow); animation:fadeIn 0.4s ease;
+  }
+  .score-ring{
+    width:150px; height:150px; border-radius:50%; margin:0 auto 1.2rem;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    background:conic-gradient(var(--blue-700) calc(var(--pct,0)*1%), var(--blue-100) 0);
+    transition:background 1s ease;
+  }
+  .score-ring-inner{
+    width:118px; height:118px; border-radius:50%; background:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .score-num{font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--blue-900);}
+  .score-label{font-size:0.72rem; color:var(--muted); font-weight:600;}
+  .result-category{
+    font-family:var(--font-display); font-weight:700; font-size:1.3rem;
+    margin-bottom:0.4rem;
+  }
+  .result-sub{color:var(--muted); margin-bottom:1.4rem;}
+  .result-breakdown{
+    display:flex; justify-content:center; gap:1rem; margin-bottom:1.6rem; flex-wrap:wrap;
+  }
+  .breakdown-pill{
+    padding:0.7rem 1.2rem; border-radius:var(--radius-md); font-size:0.88rem; font-weight:600;
+    min-width:120px;
+  }
+  .breakdown-pill.correct{background:var(--green-bg); color:var(--green);}
+  .breakdown-pill.wrong{background:var(--red-bg); color:var(--red);}
+  .result-actions{display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap;}
+
+  /* Review / pembahasan */
+  .review-wrap{display:none; margin-top:2rem;}
+  .review-item{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius-md);
+    padding:1.1rem 1.3rem; margin-bottom:0.9rem;
+  }
+  .review-q{font-weight:600; color:var(--blue-900); margin-bottom:0.6rem; font-size:0.95rem;}
+  .review-answer-row{display:flex; gap:0.5rem; align-items:center; font-size:0.86rem; margin-bottom:0.3rem;}
+  .review-icon{font-weight:800; font-size:0.9rem;}
+  .review-icon.ok{color:var(--green);}
+  .review-icon.no{color:var(--red);}
+  .review-explain{
+    font-size:0.85rem; color:var(--muted); margin-top:0.5rem;
+    background:var(--blue-50); padding:0.6rem 0.8rem; border-radius:var(--radius-sm);
+  }
+
+  footer{
+    text-align:center; padding:2rem; color:var(--muted); font-size:0.82rem;
+    border-top:1px solid var(--line);
+  }
+
+  /* ==========================================================
+     7. RESPONSIVE
+  ========================================================== */
+  @media (max-width: 880px){
+    .layout{grid-template-columns:1fr;}
+    .sidebar{
+      position:fixed; top:62px; left:0; right:0; bottom:0;
+      background:#fff; z-index:40; height:auto; max-height:calc(100vh - 62px);
+      transform:translateY(-110%); transition:transform 0.25s ease;
+      border-right:none; padding:1.2rem 1.3rem 2rem;
+    }
+    .sidebar.open{transform:translateY(0); overflow-y:auto;}
+    .menu-toggle{display:flex; align-items:center; justify-content:center;}
+    main{padding:0 1.1rem 3rem;}
+    .hero{padding:2rem 0 1.5rem;}
+    .quiz-nav{flex-direction:column-reverse;}
+    .quiz-nav .btn{width:100%;}
+    .result-actions{flex-direction:column;}
+    .result-actions .btn{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-badge">AL</div>
+      <span>Aset vs Liabilitas</span>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Buka menu materi">☰</button>
+  </header>
+
+  <div class="layout">
+    <!-- ============ SIDEBAR: PETA BELAJAR ============ -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-title">Peta Belajar</div>
+      <ul class="path-list" id="pathList">
+        <li class="path-item"><a class="path-link" href="#s1"><span class="path-num">1</span>Pengertian Aset</a></li>
+        <li class="path-item"><a class="path-link" href="#s2"><span class="path-num">2</span>Pengertian Liabilitas</a></li>
+        <li class="path-item"><a class="path-link" href="#s3"><span class="path-num">3</span>Perbedaan Keduanya</a></li>
+        <li class="path-item"><a class="path-link" href="#s4"><span class="path-num">4</span>Jenis-jenis Aset</a></li>
+        <li class="path-item"><a class="path-link" href="#s5"><span class="path-num">5</span>Jenis-jenis Liabilitas</a></li>
+        <li class="path-item"><a class="path-link" href="#s6"><span class="path-num">6</span>Contoh Sehari-hari</a></li>
+        <li class="path-item"><a class="path-link" href="#s7"><span class="path-num">7</span>Kesalahan Umum</a></li>
+        <li class="path-item"><a class="path-link" href="#s8"><span class="path-num">8</span>Membangun Aset Sejak Muda</a></li>
+        <li class="path-item"><a class="path-link" href="#s9"><span class="path-num">9</span>Mengurangi Liabilitas</a></li>
+        <li class="path-item"><a class="path-link" href="#s10"><span class="path-num">10</span>Ringkasan</a></li>
+      </ul>
+      <a href="#quiz" class="sidebar-quiz-link">📝 Mulai Kuis (20 soal)</a>
+    </nav>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <main>
+
+      <!-- HERO -->
+      <section class="hero">
+        <span class="hero-eyebrow">💡 Materi Literasi Keuangan Dasar</span>
+        <h1>Pahami Aset dan Liabilitas Sebelum Mengatur Uangmu</h1>
+        <p>Panduan sederhana untuk pelajar dan pemula agar bisa membedakan mana yang benar-benar membuat kaya, dan mana yang diam-diam menguras dompet.</p>
+        <div class="hero-stats">
+          <span class="stat-pill">📖 10 Bagian Materi</span>
+          <span class="stat-pill">📝 20 Soal Latihan</span>
+          <span class="stat-pill">⏱ ± 15 Menit Belajar</span>
+        </div>
+      </section>
+
+      <!-- SECTION 1 -->
+      <section class="section" id="s1">
+        <div class="section-eyebrow">Bagian 1</div>
+        <h2>🏦 Pengertian Aset</h2>
+        <p class="lead">Aset adalah segala sesuatu yang kamu miliki dan memiliki nilai ekonomi, serta bisa memberikan manfaat di masa depan.</p>
+        <p>Secara sederhana, aset adalah "milikmu yang bernilai". Bisa berupa uang tunai, tabungan, properti, kendaraan, hingga barang berharga lainnya. Dalam ilmu akuntansi, aset dicatat sebagai sesuatu yang dimiliki dan dikendalikan oleh seseorang atau perusahaan sebagai hasil dari kejadian masa lalu.</p>
+        <div class="callout">
+          <strong>Sudut pandang keuangan pribadi:</strong> Banyak edukator keuangan (seperti Robert Kiyosaki) mendefinisikan aset lebih praktis: <em>aset adalah sesuatu yang memasukkan uang ke kantongmu.</em> Contohnya rumah kos yang disewakan atau saham yang membagikan dividen.
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="section" id="s2">
+        <div class="section-eyebrow">Bagian 2</div>
+        <h2>💳 Pengertian Liabilitas</h2>
+        <p class="lead">Liabilitas adalah kewajiban atau utang yang harus dibayar oleh seseorang, baik dalam jangka pendek maupun jangka panjang.</p>
+        <p>Liabilitas muncul ketika kamu meminjam sesuatu, baik berupa uang maupun barang, yang harus dikembalikan atau dilunasi di kemudian hari. Contohnya cicilan motor, tagihan kartu kredit, atau pinjaman bank.</p>
+        <div class="callout">
+          <strong>Sudut pandang keuangan pribadi:</strong> Dari sisi cashflow, liabilitas adalah sesuatu yang <em>mengeluarkan uang dari kantongmu</em> secara rutin — meskipun barang itu terlihat mahal dan mewah.
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="section" id="s3">
+        <div class="section-eyebrow">Bagian 3</div>
+        <h2>⚖️ Perbedaan Aset dan Liabilitas</h2>
+        <p>Perbedaan paling mendasar terletak pada arah aliran uangnya: aset mengisi dompetmu, liabilitas mengosongkannya.</p>
+        <table class="compare-table">
+          <thead>
+            <tr><th>Aspek</th><th>Aset</th><th>Liabilitas</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Arah uang</td><td>Masuk ke kantong</td><td>Keluar dari kantong</td></tr>
+            <tr><td>Dampak jangka panjang</td><td>Menambah kekayaan</td><td>Mengurangi kekayaan</td></tr>
+            <tr><td>Contoh</td><td>Tabungan, saham, properti sewa</td><td>Cicilan, utang kartu kredit</td></tr>
+            <tr><td>Sifat</td><td>Bisa dijual/bertumbuh nilainya</td><td>Wajib dibayar/dilunasi</td></tr>
+          </tbody>
+        </table>
+        <div class="callout"><strong>Rumus dasar akuntansi:</strong> Aset = Liabilitas + Ekuitas. Artinya, apa yang kamu miliki (aset) dibiayai oleh gabungan utang (liabilitas) dan modal sendiri (ekuitas).</div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="section" id="s4">
+        <div class="section-eyebrow">Bagian 4</div>
+        <h2>📦 Jenis-jenis Aset</h2>
+        <div class="card-grid">
+          <div class="mini-card"><h3>💵 Aset Lancar</h3><p>Mudah dicairkan dalam waktu singkat, contohnya uang tunai, tabungan, dan piutang.</p></div>
+          <div class="mini-card"><h3>🏠 Aset Tetap</h3><p>Bernilai besar dan digunakan jangka panjang, contohnya tanah, bangunan, dan mesin.</p></div>
+          <div class="mini-card"><h3>💡 Aset Tidak Berwujud</h3><p>Tidak memiliki bentuk fisik namun bernilai, contohnya hak paten, merek dagang, dan lisensi.</p></div>
+          <div class="mini-card"><h3>📈 Aset Produktif</h3><p>Aktif menghasilkan pemasukan, contohnya saham dividen, reksa dana, dan properti sewa.</p></div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section class="section" id="s5">
+        <div class="section-eyebrow">Bagian 5</div>
+        <h2>📉 Jenis-jenis Liabilitas</h2>
+        <div class="card-grid">
+          <div class="mini-card"><h3>⏳ Liabilitas Jangka Pendek</h3><p>Harus dilunasi dalam waktu kurang dari satu tahun, contohnya tagihan bulanan dan utang kartu kredit.</p></div>
+          <div class="mini-card"><h3>📆 Liabilitas Jangka Panjang</h3><p>Pelunasan lebih dari satu tahun, contohnya KPR rumah dan pinjaman usaha.</p></div>
+          <div class="mini-card"><h3>🛍️ Liabilitas Konsumtif</h3><p>Muncul dari kebutuhan gaya hidup, contohnya cicilan gadget atau paylater untuk belanja.</p></div>
+          <div class="mini-card"><h3>🏗️ Liabilitas Produktif</h3><p>Utang yang digunakan untuk menghasilkan nilai tambah, contohnya modal usaha atau KPR untuk properti sewa.</p></div>
+        </div>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section class="section" id="s6">
+        <div class="section-eyebrow">Bagian 6</div>
+        <h2>🧾 Contoh dalam Kehidupan Sehari-hari</h2>
+        <ul class="example-list">
+          <li><span class="tag aset">Aset</span> Tabungan pelajar di bank yang terus bertambah karena bunga.</li>
+          <li><span class="tag liabilitas">Liabilitas</span> Cicilan handphone yang dibeli lewat paylater.</li>
+          <li><span class="tag aset">Aset</span> Sepetak kos yang disewakan dan menghasilkan uang bulanan.</li>
+          <li><span class="tag liabilitas">Liabilitas</span> Tagihan kartu kredit yang belum lunas.</li>
+          <li><span class="tag aset">Aset</span> Reksa dana atau saham yang dibeli sejak masih kuliah.</li>
+          <li><span class="tag liabilitas">Liabilitas</span> Pinjaman online untuk membeli barang konsumtif.</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section class="section" id="s7">
+        <div class="section-eyebrow">Bagian 7</div>
+        <h2>⚠️ Kesalahan Umum dalam Membedakan Aset dan Liabilitas</h2>
+        <div class="mistake-item"><span class="mistake-x">✕</span><p>Menganggap mobil pribadi sebagai aset, padahal nilainya terus turun dan justru menghabiskan uang untuk bensin, servis, dan pajak.</p></div>
+        <div class="mistake-item"><span class="mistake-x">✕</span><p>Menganggap barang mahal otomatis adalah aset, padahal yang menentukan adalah apakah barang itu menghasilkan uang atau tidak.</p></div>
+        <div class="mistake-item"><span class="mistake-x">✕</span><p>Menggunakan utang produktif dan konsumtif secara sama, padahal tujuannya sangat berbeda.</p></div>
+        <div class="mistake-item"><span class="mistake-x">✕</span><p>Tidak mencatat cicilan kecil rutin (seperti langganan aplikasi) sebagai liabilitas, padahal jika menumpuk bisa memberatkan keuangan.</p></div>
+      </section>
+
+      <!-- SECTION 8 -->
+      <section class="section" id="s8">
+        <div class="section-eyebrow">Bagian 8</div>
+        <h2>🌱 Cara Membangun Aset Sejak Muda</h2>
+        <ol>
+          <li>Mulai menabung secara rutin, meskipun jumlahnya kecil.</li>
+          <li>Belajar investasi dasar seperti reksa dana sebelum mencoba instrumen yang lebih kompleks.</li>
+          <li>Manfaatkan skill atau keahlian untuk menghasilkan penghasilan tambahan.</li>
+          <li>Prioritaskan membeli aset produktif dibanding barang konsumtif yang cepat menurun nilainya.</li>
+          <li>Biasakan mencatat keuangan agar tahu ke mana uang mengalir setiap bulan.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 9 -->
+      <section class="section" id="s9">
+        <div class="section-eyebrow">Bagian 9</div>
+        <h2>✂️ Cara Mengurangi Liabilitas</h2>
+        <ol>
+          <li>Prioritaskan melunasi utang dengan bunga tertinggi terlebih dahulu.</li>
+          <li>Hindari menambah utang baru untuk kebutuhan konsumtif.</li>
+          <li>Buat anggaran bulanan agar cicilan tidak melebihi kemampuan bayar.</li>
+          <li>Gunakan dana darurat agar tidak perlu berutang saat kondisi mendesak.</li>
+          <li>Evaluasi langganan atau cicilan kecil yang sebenarnya tidak terlalu dibutuhkan.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 10: RINGKASAN -->
+      <section class="section" id="s10">
+        <div class="section-eyebrow">Bagian 10</div>
+        <div class="summary-box">
+          <h2>📌 Ringkasan Materi</h2>
+          <ul>
+            <li>Aset adalah sesuatu yang bernilai dan idealnya memasukkan uang ke kantongmu.</li>
+            <li>Liabilitas adalah kewajiban atau utang yang mengeluarkan uang dari kantongmu.</li>
+            <li>Perbedaan utamanya ada pada arah aliran uang dan dampaknya terhadap kekayaan.</li>
+            <li>Aset terbagi menjadi lancar, tetap, tidak berwujud, dan produktif.</li>
+            <li>Liabilitas terbagi menjadi jangka pendek, jangka panjang, konsumtif, dan produktif.</li>
+            <li>Kesalahan paling umum adalah menganggap barang mahal atau mobil pribadi sebagai aset.</li>
+            <li>Membangun aset dan mengurangi liabilitas sejak muda adalah kunci kebebasan finansial.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ QUIZ SECTION ============ -->
+      <section id="quiz">
+        <div class="section-eyebrow">Uji Pemahaman</div>
+        <h2 style="font-family:var(--font-display); color:var(--blue-900); margin-bottom:1rem;">📝 Kuis: Aset vs Liabilitas</h2>
+
+        <!-- Quiz intro -->
+        <div class="quiz-intro" id="quizIntro">
+          <h2>Siap Menguji Pemahamanmu?</h2>
+          <p>Kuis ini berisi 20 soal pilihan ganda dengan tingkat kesulitan yang meningkat secara bertahap. Kunci jawaban baru akan muncul setelah kamu menekan tombol "Selesai".</p>
+          <button class="btn btn-primary" id="startBtn">Mulai Kuis</button>
+        </div>
+
+        <!-- Quiz card (satu pertanyaan ditampilkan pada satu waktu) -->
+        <div class="quiz-card" id="quizCard">
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="progressText">Soal 1 dari 20</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <span class="q-difficulty easy" id="qDifficulty">Mudah</span>
+          <div class="q-text" id="qText">Pertanyaan</div>
+          <ul class="options" id="qOptions"></ul>
+          <div class="quiz-nav">
+            <button class="btn btn-outline" id="prevBtn">← Sebelumnya</button>
+            <button class="btn btn-primary" id="nextBtn">Selanjutnya →</button>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-card" id="resultsCard">
+          <div class="score-ring" id="scoreRing">
+            <div class="score-ring-inner">
+              <div class="score-num" id="scoreNum">0</div>
+              <div class="score-label">DARI 100</div>
+            </div>
+          </div>
+          <div class="result-category" id="resultCategory">—</div>
+          <p class="result-sub" id="resultSub">Berikut hasil kuismu.</p>
+          <div class="result-breakdown">
+            <div class="breakdown-pill correct" id="correctCount">✔ 0 Benar</div>
+            <div class="breakdown-pill wrong" id="wrongCount">✘ 0 Salah</div>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-primary" id="showReviewBtn">Lihat Pembahasan & Kunci Jawaban</button>
+            <button class="btn btn-outline" id="retryBtn">🔄 Ulangi Kuis</button>
+          </div>
+        </div>
+
+        <!-- Review / pembahasan -->
+        <div class="review-wrap" id="reviewWrap">
+          <h2 style="font-family:var(--font-display); color:var(--blue-900); margin:2rem 0 1rem;">📖 Pembahasan & Kunci Jawaban</h2>
+          <div id="reviewList"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>
+    Dibuat untuk tujuan edukasi literasi keuangan dasar · Belajar Aset vs Liabilitas
+  </footer>
+
+<script>
+/* ============================================================
+   DATA SOAL KUIS
+   Setiap objek berisi: pertanyaan, pilihan, index jawaban benar,
+   penjelasan, dan tingkat kesulitan.
+   Kunci jawaban (correctIndex & explanation) TIDAK ditampilkan
+   ke pengguna sampai kuis selesai dikerjakan.
+============================================================ */
+const quizData = [
+  { level:"easy", q:"Apa yang dimaksud dengan aset?", options:["Sesuatu yang mengurangi uang di masa depan","Sesuatu yang memberikan manfaat ekonomi di masa depan","Utang yang harus dibayar","Biaya bulanan rutin"], correct:1, explain:"Aset adalah sesuatu yang dimiliki dan memberi manfaat ekonomi, baik sekarang maupun di masa depan." },
+  { level:"easy", q:"Apa yang dimaksud dengan liabilitas?", options:["Sesuatu yang menghasilkan uang","Kewajiban atau utang yang harus dibayar","Barang berharga milik pribadi","Tabungan pribadi di bank"], correct:1, explain:"Liabilitas adalah kewajiban finansial atau utang yang wajib dilunasi." },
+  { level:"easy", q:"Manakah yang termasuk contoh aset?", options:["Cicilan mobil","Tagihan listrik","Tabungan di bank","Utang kartu kredit"], correct:2, explain:"Tabungan di bank bernilai ekonomi dan bisa dicairkan, sehingga termasuk aset." },
+  { level:"easy", q:"Manakah yang termasuk contoh liabilitas?", options:["Rumah yang disewakan","Saham perusahaan","Pinjaman KPR","Emas batangan"], correct:2, explain:"Pinjaman KPR adalah kewajiban yang harus dibayar secara berkala, sehingga termasuk liabilitas." },
+  { level:"easy", q:"Uang tunai yang mudah dicairkan termasuk jenis aset apa?", options:["Aset tetap","Aset lancar","Aset tidak berwujud","Liabilitas jangka pendek"], correct:1, explain:"Aset lancar adalah aset yang mudah dan cepat dicairkan menjadi uang tunai." },
+  { level:"easy", q:"Tagihan kartu kredit yang belum dibayar termasuk apa?", options:["Aset lancar","Aset tetap","Liabilitas","Ekuitas"], correct:2, explain:"Tagihan yang belum dibayar merupakan kewajiban, sehingga digolongkan sebagai liabilitas." },
+  { level:"easy", q:"Properti yang disewakan dan menghasilkan uang bulanan adalah contoh...", options:["Liabilitas konsumtif","Aset produktif","Beban tetap","Utang jangka panjang"], correct:1, explain:"Properti yang disewakan aktif menghasilkan pemasukan, sehingga disebut aset produktif." },
+  { level:"easy", q:"Mobil pribadi yang dipakai sehari-hari dan nilainya terus menurun umumnya dianggap sebagai...", options:["Aset produktif","Sesuatu yang justru menguras uang meski terlihat seperti aset","Investasi jangka panjang yang menguntungkan","Ekuitas pemilik"], correct:1, explain:"Meski secara akuntansi tercatat sebagai aset, dari sisi cashflow mobil pribadi terus mengeluarkan biaya (bensin, servis, pajak) tanpa menghasilkan uang." },
+  { level:"easy", q:"Berikut ini yang BUKAN merupakan jenis aset adalah...", options:["Aset lancar","Aset tetap","Aset tidak berwujud","Aset kredit"], correct:3, explain:"\"Aset kredit\" bukan istilah standar dalam klasifikasi aset; klasifikasi umum adalah lancar, tetap, tidak berwujud, dan produktif." },
+  { level:"easy", q:"Kesalahan umum yang sering terjadi adalah menganggap mobil pribadi sebagai aset karena...", options:["Nilainya terus naik","Terlihat mewah dan mahal, padahal terus mengeluarkan biaya","Selalu menghasilkan uang bulanan","Tidak memerlukan perawatan"], correct:1, explain:"Banyak orang menilai sesuatu sebagai aset hanya dari harganya, padahal yang menentukan adalah apakah barang tersebut menghasilkan uang atau menghabiskannya." },
+  { level:"medium", q:"Menurut sudut pandang keuangan pribadi (cashflow), sebuah aset dikatakan aset produktif jika...", options:["Nilainya mahal saat dibeli","Memasukkan uang ke kantong pemilik secara rutin","Dibeli menggunakan utang","Digunakan setiap hari untuk aktivitas"], correct:1, explain:"Aset produktif dinilai dari kemampuannya menghasilkan pemasukan bagi pemiliknya, bukan dari harga belinya." },
+  { level:"medium", q:"Contoh liabilitas jangka panjang adalah...", options:["Tagihan listrik bulan ini","Pinjaman KPR selama 15 tahun","Gaji karyawan bulanan","Uang kas di tangan"], correct:1, explain:"Liabilitas jangka panjang adalah kewajiban yang pelunasannya lebih dari satu tahun, seperti KPR." },
+  { level:"medium", q:"Hak paten dan merek dagang termasuk dalam kategori aset...", options:["Aset lancar","Aset tetap","Aset tidak berwujud","Liabilitas jangka panjang"], correct:2, explain:"Hak paten dan merek dagang tidak memiliki bentuk fisik namun tetap bernilai ekonomi, sehingga disebut aset tidak berwujud." },
+  { level:"medium", q:"Cara membangun aset sejak muda yang paling tepat adalah...", options:["Berutang untuk memenuhi gaya hidup","Menabung dan berinvestasi secara konsisten","Menghindari semua bentuk risiko keuangan","Menghabiskan seluruh pendapatan bulanan"], correct:1, explain:"Konsistensi menabung dan berinvestasi sejak muda adalah fondasi utama membangun aset jangka panjang." },
+  { level:"medium", q:"Salah satu cara efektif mengurangi liabilitas adalah...", options:["Menambah utang konsumtif baru","Melunasi utang dengan bunga tertinggi lebih dulu","Mengabaikan tagihan yang menumpuk","Membeli barang secara kredit terus-menerus"], correct:1, explain:"Melunasi utang berbunga tinggi lebih dulu membantu mengurangi beban bunga yang terus bertambah." },
+  { level:"medium", q:"Jika seseorang membeli rumah dengan KPR untuk ditinggali sendiri, maka rumah tersebut dari sisi akuntansi termasuk...", options:["Aset, karena bernilai ekonomi meski disertai liabilitas KPR","Liabilitas sepenuhnya","Bukan aset maupun liabilitas","Ekuitas pemilik"], correct:0, explain:"Secara akuntansi, rumah tetap tercatat sebagai aset karena memiliki nilai ekonomi, sementara sisa pinjaman KPR dicatat terpisah sebagai liabilitas." },
+  { level:"medium", q:"Dalam laporan keuangan, hubungan antara aset, liabilitas, dan ekuitas dirumuskan sebagai...", options:["Aset = Liabilitas − Ekuitas", "Aset = Liabilitas + Ekuitas", "Liabilitas = Aset + Ekuitas", "Ekuitas = Aset × Liabilitas"], correct:1, explain:"Persamaan akuntansi dasar menyatakan bahwa total aset selalu sama dengan liabilitas ditambah ekuitas." },
+  { level:"medium", q:"Seseorang memiliki tabungan Rp10 juta dan utang kartu kredit Rp4 juta. Berapa kekayaan bersihnya (ekuitas)?", options:["Rp14 juta","Rp10 juta","Rp6 juta","Rp4 juta"], correct:2, explain:"Ekuitas = Aset − Liabilitas = Rp10 juta − Rp4 juta = Rp6 juta." },
+  { level:"medium", q:"Manakah pernyataan yang paling tepat tentang strategi keuangan yang sehat?", options:["Memperbanyak liabilitas konsumtif demi gaya hidup","Memperbanyak aset produktif sambil mengendalikan liabilitas","Menghindari investasi karena dianggap berisiko","Menghabiskan seluruh penghasilan setiap bulan"], correct:1, explain:"Strategi keuangan sehat berfokus pada penambahan aset produktif sekaligus menjaga liabilitas tetap terkendali." },
+  { level:"medium", q:"Gaji bulanan yang ditabung lalu diinvestasikan ke reksa dana termasuk langkah membangun...", options:["Liabilitas jangka pendek","Aset produktif","Beban tetap bulanan","Utang produktif"], correct:1, explain:"Investasi rutin ke reksa dana bertujuan menumbuhkan nilai uang dan menghasilkan pemasukan tambahan, sehingga termasuk membangun aset produktif." }
+];
+
+/* ============================================================
+   STATE APLIKASI
+============================================================ */
+let currentIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null); // menyimpan index pilihan user
+
+/* ============================================================
+   NAVIGASI SIDEBAR (mobile toggle + highlight aktif)
+============================================================ */
+const sidebar = document.getElementById('sidebar');
+const menuToggle = document.getElementById('menuToggle');
+menuToggle.addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+});
+// Tutup sidebar mobile setelah memilih menu
+document.querySelectorAll('.path-link, .sidebar-quiz-link').forEach(link=>{
+  link.addEventListener('click', ()=> sidebar.classList.remove('open'));
+});
+
+// Highlight menu aktif berdasarkan scroll position
+const sections = document.querySelectorAll('.section[id]');
+const pathLinks = document.querySelectorAll('.path-link');
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    const link = document.querySelector(`.path-link[href="#${entry.target.id}"]`);
+    if(!link) return;
+    if(entry.isIntersecting){
+      pathLinks.forEach(l=>l.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+}, { rootMargin:"-30% 0px -60% 0px" });
+sections.forEach(sec=>observer.observe(sec));
+
+/* ============================================================
+   LOGIKA KUIS
+============================================================ */
+const quizIntro = document.getElementById('quizIntro');
+const quizCard = document.getElementById('quizCard');
+const resultsCard = document.getElementById('resultsCard');
+const reviewWrap = document.getElementById('reviewWrap');
+
+const startBtn = document.getElementById('startBtn');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const retryBtn = document.getElementById('retryBtn');
+const showReviewBtn = document.getElementById('showReviewBtn');
+
+const qText = document.getElementById('qText');
+const qOptions = document.getElementById('qOptions');
+const qDifficulty = document.getElementById('qDifficulty');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+const progressPercent = document.getElementById('progressPercent');
+
+const letters = ['A','B','C','D'];
+
+// Mulai kuis
+startBtn.addEventListener('click', ()=>{
+  quizIntro.style.display = 'none';
+  quizCard.style.display = 'block';
+  currentIndex = 0;
+  renderQuestion();
+});
+
+// Render pertanyaan sesuai index saat ini
+function renderQuestion(){
+  const data = quizData[currentIndex];
+  qText.textContent = `${currentIndex+1}. ${data.q}`;
+  qDifficulty.textContent = data.level === 'easy' ? 'Mudah' : 'Sedang';
+  qDifficulty.className = 'q-difficulty ' + data.level;
+
+  // Render opsi jawaban
+  qOptions.innerHTML = '';
+  data.options.forEach((opt, i)=>{
+    const li = document.createElement('li');
+    li.className = 'option' + (userAnswers[currentIndex] === i ? ' selected' : '');
+    li.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    li.addEventListener('click', ()=>{
+      userAnswers[currentIndex] = i;
+      renderQuestion(); // re-render agar highlight pilihan update
+    });
+    qOptions.appendChild(li);
+  });
+
+  // Update progress bar
+  const progressPct = Math.round(((currentIndex) / quizData.length) * 100);
+  progressFill.style.width = progressPct + '%';
+  progressText.textContent = `Soal ${currentIndex+1} dari ${quizData.length}`;
+  progressPercent.textContent = progressPct + '%';
+
+  // Update tombol navigasi
+  prevBtn.disabled = currentIndex === 0;
+  nextBtn.textContent = currentIndex === quizData.length - 1 ? 'Selesai ✓' : 'Selanjutnya →';
+}
+
+prevBtn.addEventListener('click', ()=>{
+  if(currentIndex > 0){
+    currentIndex--;
+    renderQuestion();
+  }
+});
+
+nextBtn.addEventListener('click', ()=>{
+  if(currentIndex < quizData.length - 1){
+    currentIndex++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+});
+
+// Hitung skor & tampilkan hasil (tanpa kunci jawaban dulu)
+function finishQuiz(){
+  let correctCount = 0;
+  quizData.forEach((data, i)=>{
+    if(userAnswers[i] === data.correct) correctCount++;
+  });
+  const wrongCount = quizData.length - correctCount;
+  const score = Math.round((correctCount / quizData.length) * 100);
+
+  quizCard.style.display = 'none';
+  resultsCard.style.display = 'block';
+  progressFill.style.width = '100%';
+
+  // Animasi skor ring & angka
+  document.getElementById('scoreRing').style.setProperty('--pct', 0);
+  document.getElementById('scoreNum').textContent = 0;
+  let animatedVal = 0;
+  const animInterval = setInterval(()=>{
+    animatedVal += 2;
+    if(animatedVal >= score){
+      animatedVal = score;
+      clearInterval(animInterval);
+    }
+    document.getElementById('scoreRing').style.setProperty('--pct', animatedVal);
+    document.getElementById('scoreNum').textContent = animatedVal;
+  }, 15);
+
+  document.getElementById('correctCount').textContent = `✔ ${correctCount} Benar`;
+  document.getElementById('wrongCount').textContent = `✘ ${wrongCount} Salah`;
+
+  // Kategori hasil
+  const catEl = document.getElementById('resultCategory');
+  const subEl = document.getElementById('resultSub');
+  if(score >= 90){
+    catEl.textContent = 'Sangat Baik 🌟';
+    catEl.style.color = 'var(--green)';
+    subEl.textContent = 'Luar biasa! Pemahamanmu tentang aset dan liabilitas sudah sangat matang.';
+  } else if(score >= 75){
+    catEl.textContent = 'Baik 👍';
+    catEl.style.color = 'var(--blue-700)';
+    subEl.textContent = 'Bagus! Kamu sudah cukup memahami konsep aset dan liabilitas.';
+  } else if(score >= 60){
+    catEl.textContent = 'Cukup 📚';
+    catEl.style.color = 'var(--amber)';
+    subEl.textContent = 'Sudah lumayan, coba pelajari kembali bagian yang masih membingungkan.';
+  } else {
+    catEl.textContent = 'Perlu Belajar Lagi 💪';
+    catEl.style.color = 'var(--red)';
+    subEl.textContent = 'Jangan menyerah! Baca ulang materi di atas lalu coba kuis ini lagi.';
+  }
+
+  resultsCard.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// Tampilkan pembahasan & kunci jawaban (baru muncul setelah "Selesai" ditekan)
+showReviewBtn.addEventListener('click', ()=>{
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+
+  quizData.forEach((data, i)=>{
+    const userChoice = userAnswers[i];
+    const isCorrect = userChoice === data.correct;
+
+    const item = document.createElement('div');
+    item.className = 'review-item';
+
+    const userChoiceText = userChoice === null ? 'Tidak dijawab' : `${letters[userChoice]}. ${data.options[userChoice]}`;
+    const correctText = `${letters[data.correct]}. ${data.options[data.correct]}`;
+
+    item.innerHTML = `
+      <div class="review-q">${i+1}. ${data.q}</div>
+      <div class="review-answer-row">
+        <span class="review-icon ${isCorrect ? 'ok' : 'no'}">${isCorrect ? '✔' : '✘'}</span>
+        <span>Jawabanmu: ${userChoiceText}</span>
+      </div>
+      ${!isCorrect ? `<div class="review-answer-row"><span class="review-icon ok">✔</span><span>Jawaban benar: ${correctText}</span></div>` : ''}
+      <div class="review-explain">💡 ${data.explain}</div>
+    `;
+    reviewList.appendChild(item);
+  });
+
+  reviewWrap.style.display = 'block';
+  showReviewBtn.style.display = 'none';
+  reviewWrap.scrollIntoView({ behavior:'smooth', block:'start' });
+});
+
+// Ulangi kuis tanpa refresh halaman
+retryBtn.addEventListener('click', ()=>{
+  currentIndex = 0;
+  userAnswers = new Array(quizData.length).fill(null);
+  resultsCard.style.display = 'none';
+  reviewWrap.style.display = 'none';
+  showReviewBtn.style.display = 'inline-block';
+  quizIntro.style.display = 'block';
+  quizIntro.scrollIntoView({ behavior:'smooth', block:'start' });
+});
+</script>
+</body>
+</html>
